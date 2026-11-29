@@ -61,6 +61,7 @@ window.FOODS = [
     name: '홈메이드 잔치국수',
     sub: 'Homemade · Janchi Guksu',
     image: 'images/janchi-guksu.jpg',
+    fit: 'contain',
     tags: ['방부제 無', '향미증진제 無', '집밥 한 그릇'],
     desc: '소면·소고기·계란지단·애호박·당근·깻잎으로 만든 집밥. 방부제와 향미증진제 없이 국물까지 직접 끓여요.',
     link: null,

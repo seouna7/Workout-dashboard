@@ -104,7 +104,7 @@
     } else {
       media =
         '<div class="thumb">' +
-          '<div class="plate">' + (ICONS[food.icon] || ICONS.leaf) + '<span>Photo soon</span></div>' +
+          '<div class="plate">' + (ICONS[food.icon] || ICONS.leaf) + '<span>Photo soon</span><em>사진 준비 중</em></div>' +
           '<span class="badge" style="--b-fg:' + c.fg + ';--b-bg:' + c.bg + '">' + esc(c.label) + '</span>' +
         '</div>';
     }
