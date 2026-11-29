@@ -70,10 +70,7 @@ button{font-family:inherit;cursor:pointer}
 .hero h1{
   margin:0;font-size:clamp(26px,7.4vw,42px);line-height:1.26;letter-spacing:-.035em;font-weight:800;
 }
-.hero h1 .hl{position:relative;white-space:nowrap}
-.hero h1 .hl::after{
-  content:"";position:absolute;left:-2px;right:-2px;bottom:.06em;height:.34em;background:#E3EADB;z-index:-1;border-radius:2px;
-}
+.hero h1 .hl{color:var(--sage-deep)}
 .lede{margin:16px 0 0;max-width:34em;font-size:14.5px;line-height:1.65;color:var(--ink-soft)}
 
 /* ── control bar ───────────────────────────────────────── */
