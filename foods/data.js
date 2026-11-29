@@ -119,6 +119,6 @@ window.FOODS = [
     desc: '3대째 이어온 비금도 염전 가업. 불순물 제거 공정으로 미세플라스틱이 검출되지 않은 소금이에요. 39,000원 · 평점 4.99.',
     link: 'https://m.smartstore.naver.com/saltigotc2025',
     linkLabel: '스마트스토어에서 보기',
-    store: '소금아가씨 공식 스마트스토어'
+    store: '소금아가씨 공식 스마트스토어 · 배송비 3,000원'
   }
 ];
