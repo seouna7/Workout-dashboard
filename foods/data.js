@@ -111,14 +111,14 @@ window.FOODS = [
   {
     id: 'momsalt',
     category: 'condiment',
-    name: '맘솔트 비금도 천일염 300g (소금아가씨)',
-    sub: 'Momsalt · Bigumdo Sea Salt',
+    name: '맘솔트 태움용융소금 300g',
+    sub: 'Momsalt · 소금아가씨',
     image: 'images/momsalt.png',
     fit: 'contain',
-    tags: ['3대째 염전 가업', '미세플라스틱 불검출', '아이·임산부용'],
-    desc: '3대째 이어온 비금도 염전 가업. 불순물 제거 공정으로 미세플라스틱이 검출되지 않은 소금이에요. 39,000원 · 평점 4.99.',
+    tags: ['정제소금 100%', '50µm↑ 미플 불검출', '무첨가·유리병'],
+    desc: '바닷물을 여과·정제한 정제소금 100%를 1000도에서 녹인 태움·용융소금이에요. 고결방지제 등 첨가물 없이 단일 원료이며, 시험성적서상 50µm 이상 미세플라스틱 불검출(10g 기준)·방사능 적합 판정을 받았습니다.',
     link: 'https://m.smartstore.naver.com/saltigotc2025',
     linkLabel: '스마트스토어에서 보기',
-    store: '소금아가씨 공식 스마트스토어 · 배송비 3,000원'
+    store: '소금아가씨 공식 스마트스토어 · 39,000원 · 배송비 3,000원'
   }
 ];
