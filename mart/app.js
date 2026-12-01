@@ -97,9 +97,9 @@
 
   grid.addEventListener('click', e => {
     const btn = e.target.closest('button');
-    if (!btn) return;
-    const card = btn.closest('.card');
+    const card = e.target.closest('.card');
     if (!card) return;
+    if (!btn) { openDetail(card.dataset.sku); return; }
     const sku = card.dataset.sku;
     if (btn.dataset.act === 'add') setQty(sku, 1);
     else if (btn.dataset.act === 'inc') setQty(sku, (cart[sku] || 0) + 1);
@@ -111,6 +111,7 @@
     if (q <= 0) delete cart[sku]; else cart[sku] = Math.min(q, 999);
     save();
     paintCard(sku);
+    if (modalSku === sku) paintModalCtl();
     renderCart();
     pulseBar();
   }
@@ -277,6 +278,76 @@
     el('copyBtn').style.opacity = skus.length ? 1 : .5;
     window.__sum = { sumQty, sumPrice, ask };
   }
+
+  /* ---------- 상품 상세 모달 ---------- */
+  const modal = el('modal');
+  let modalSku = null;
+  const fmtWon = n => n.toLocaleString('ko-KR');
+
+  function openDetail(sku) {
+    const it = bySku.get(sku);
+    if (!it) return;
+    const d = (typeof MART_DETAILS !== 'undefined' && MART_DETAILS[sku]) || {};
+    modalSku = sku;
+    el('mImg').src = it.img;
+    el('mImg').alt = it.name;
+    el('mOff').hidden = !it.unavailable;
+    el('mMeta').textContent = `${it.cat} · SKU ${it.sku}`;
+    el('mName').textContent = it.name;
+    el('mEn').textContent = it.en || '';
+    el('mSpec').textContent = it.spec ? `규격 ${it.spec}` : '규격 미표기';
+    const pr = el('mPrice');
+    if (it.price == null) { pr.className = 'm-price na'; pr.textContent = '가격 문의'; }
+    else { pr.className = 'm-price'; pr.innerHTML = `${fmt(it.price)}<small>SAR</small>`; }
+    el('mDesc').textContent = d.d || '상품 정보를 준비 중입니다.';
+    el('mUse').textContent = d.u || '';
+    el('mUseRow').hidden = !d.u;
+    el('mStore').textContent = d.s || '';
+
+    const krwBox = el('mKrw');
+    const sarKrw = it.price == null ? null : Math.round(it.price * MART_FX_KRW);
+    const cmp = sarKrw == null ? '' : `<span class="m-krw-cmp">세화 ${fmt(it.price)} SAR ≈ 약 ${fmtWon(sarKrw)}원 (1 SAR = ${MART_FX_KRW}원, ${MART_FX_DATE} 기준)</span>`;
+    if (d.k) {
+      const diff = sarKrw == null ? null : sarKrw - d.k;
+      let line = '';
+      if (diff != null) {
+        const pct = Math.round(Math.abs(diff) / d.k * 100);
+        line = diff > 0 ? `세화 가격이 쿠팡보다 약 ${fmtWon(diff)}원(${pct}%) 비쌉니다.`
+          : diff < 0 ? `세화 가격이 쿠팡보다 약 ${fmtWon(-diff)}원(${pct}%) 쌉니다.`
+            : '쿠팡 가격과 같습니다.';
+      }
+      krwBox.innerHTML = `<span class="m-krw-now">${fmtWon(d.k)}원</span><span class="m-krw-tag">쿠팡 확인</span>${cmp}${line ? `<span class="m-krw-cmp">${line}</span>` : ''}<span class="m-krw-cmp">${d.kn || ''}</span>`;
+    } else {
+      krwBox.innerHTML = `<span class="m-krw-none">쿠팡 가격 미확인</span><span class="m-krw-cmp">동일 규격·구성의 쿠팡 판매가를 확인하지 못했습니다. 아래 링크에서 직접 확인하세요.</span>${cmp}`;
+    }
+    el('mLink').href = 'https://www.coupang.com/np/search?q=' + encodeURIComponent(it.name + ' ' + (it.spec || ''));
+    paintModalCtl();
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    el('mClose').focus({ preventScroll: true });
+  }
+
+  function paintModalCtl() {
+    if (!modalSku) return;
+    el('mCtl').innerHTML = ctlHTML(modalSku);
+  }
+
+  function closeDetail() {
+    modal.hidden = true;
+    modalSku = null;
+    document.body.classList.remove('modal-open');
+  }
+
+  el('mClose').addEventListener('click', closeDetail);
+  modal.querySelector('.modal-scrim').addEventListener('click', closeDetail);
+  el('mCtl').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn || !modalSku) return;
+    if (btn.dataset.act === 'add') setQty(modalSku, 1);
+    else if (btn.dataset.act === 'inc') setQty(modalSku, (cart[modalSku] || 0) + 1);
+    else if (btn.dataset.act === 'dec') setQty(modalSku, (cart[modalSku] || 0) - 1);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeDetail(); });
 
   /* ---------- copy ---------- */
   el('copyBtn').addEventListener('click', async () => {

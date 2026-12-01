@@ -82,7 +82,41 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- 상품 상세 모달 -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-scrim" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mName">
+    <button class="modal-x" id="mClose" aria-label="상세 닫기">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="modal-body">
+      <div class="m-img">
+        <img id="mImg" alt="" width="420" height="420">
+        <span class="m-off" id="mOff" hidden>주문 불가</span>
+      </div>
+      <div class="m-info">
+        <p class="m-meta" id="mMeta"></p>
+        <h2 id="mName"></h2>
+        <p class="m-en" id="mEn"></p>
+        <p class="m-spec" id="mSpec"></p>
+        <div class="m-price-row">
+          <p class="m-price" id="mPrice"></p>
+          <span class="m-ctl" id="mCtl"></span>
+        </div>
+        <dl class="m-facts">
+          <div><dt>제품 설명</dt><dd id="mDesc"></dd></div>
+          <div id="mUseRow"><dt>이런 요리에</dt><dd id="mUse"></dd></div>
+          <div><dt>보관 방법</dt><dd id="mStore"></dd></div>
+          <div><dt>한국 가격 <em>쿠팡 기준</em></dt><dd id="mKrw"></dd></div>
+        </dl>
+        <a class="m-link" id="mLink" target="_blank" rel="noopener noreferrer">쿠팡에서 현재 가격 보기 →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="data.js?v=7"></script>
+<script src="details.js?v=7"></script>
 <script src="app.js?v=7"></script>
 </body>
 </html>
