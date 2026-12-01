@@ -8,7 +8,8 @@
   let cart = {};
   try { cart = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { cart = {}; }
   const bySku = new Map(MART_ITEMS.map(it => [it.sku, it]));
-  for (const k of Object.keys(cart)) if (!bySku.has(k)) delete cart[k];
+  for (const k of Object.keys(cart)) if (!bySku.has(k) || bySku.get(k).unavailable) delete cart[k];
+  const isOff = sku => !!(bySku.get(sku) || {}).unavailable;
 
   let activeCat = '전체';
   let query = '';
@@ -38,7 +39,7 @@
 
   MART_ITEMS.forEach(it => {
     const card = document.createElement('article');
-    card.className = 'card';
+    card.className = 'card' + (it.unavailable ? ' off' : '');
     card.dataset.sku = it.sku;
     card.dataset.cat = it.cat;
     card.dataset.hay = norm([it.name, it.en, it.sku, it.spec].join(' '));
@@ -46,11 +47,12 @@
       <div class="thumb">
         <img src="${it.img}" alt="${it.name}" loading="lazy" decoding="async" width="360" height="360">
         <span class="badge">${it.cat.split('·')[0]}</span>
+        ${it.unavailable ? '<span class="off-tag">주문 불가</span>' : ''}
       </div>
       <div class="body">
         <h3 class="nm">${esc(it.name)}</h3>
         <p class="en">${esc(it.en || '')}</p>
-        <p class="spec">${esc(it.spec || '')}</p>
+        <p class="spec">${esc(it.spec || '')}${it.unavailable ? ' · <b class="off-note">품절·주문 불가</b>' : ''}</p>
         <div class="bottom">
           <p class="pr ${it.price == null ? 'na' : ''}">${it.price == null ? '가격 문의' : fmt(it.price) + '<small>SAR</small>'}</p>
           <span class="ctl">${ctlHTML(it.sku)}</span>
@@ -76,6 +78,7 @@
   });
 
   function setQty(sku, q) {
+    if (isOff(sku)) return;
     if (q <= 0) delete cart[sku]; else cart[sku] = Math.min(q, 999);
     save();
     paintCard(sku);
@@ -84,6 +87,7 @@
   }
 
   function ctlHTML(sku) {
+    if (isOff(sku)) return `<button class="add off" disabled aria-disabled="true" title="주문 불가 상품입니다">주문 불가</button>`;
     const q = cart[sku] || 0;
     if (!q) return `<button class="add" data-act="add">담기</button>`;
     return `<span class="step">
@@ -96,6 +100,7 @@
   function paintCard(sku) {
     const card = grid.querySelector(`.card[data-sku="${cssEsc(sku)}"]`);
     if (!card) return;
+    if (isOff(sku)) return;
     card.querySelector('.ctl').outerHTML = `<span class="ctl">${ctlHTML(sku)}</span>`;
     card.classList.toggle('in', !!cart[sku]);
   }
@@ -116,9 +121,11 @@
       card.style.display = ok ? '' : 'none';
       if (ok) n++;
     }
-    meta.textContent = (query || activeCat !== '전체')
+    const offTotal = MART_ITEMS.filter(it => it.unavailable).length;
+    const offShown = [...cards].filter(c => c.style.display !== 'none' && c.classList.contains('off')).length;
+    meta.textContent = ((query || activeCat !== '전체')
       ? `${activeCat === '전체' ? '전체' : activeCat} · ${n}개 품목`
-      : `전체 ${total}개 품목`;
+      : `전체 ${total}개 품목`) + (offShown ? ` · 주문 불가 ${offShown}개` : '');
     empty.hidden = n !== 0;
   }
 
@@ -184,6 +191,7 @@
       const f = document.createDocumentFragment();
       skus.forEach(sku => {
         const it = bySku.get(sku); const q = cart[sku];
+        if (!it || it.unavailable) return;
         sumQty += q;
         let sub = null;
         if (it.price != null) { sub = it.price * q; sumPrice += sub; } else ask++;
@@ -222,7 +230,7 @@
 
   /* ---------- copy ---------- */
   el('copyBtn').addEventListener('click', async () => {
-    const skus = Object.keys(cart);
+    const skus = Object.keys(cart).filter(s => !isOff(s));
     if (!skus.length) return;
     const lines = ['[세화식품 주문서]'];
     let sumQty = 0, sumPrice = 0, ask = 0, i = 0;

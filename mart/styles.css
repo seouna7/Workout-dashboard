@@ -94,6 +94,19 @@ main{max-width:1360px;margin:0 auto;padding:14px 16px 0}
 }
 .card:hover{border-color:#d8d2c6;box-shadow:var(--shadow)}
 .card.in{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.card.off{background:#faf9f7;border-color:#e6e2da}
+.card.off .thumb img{filter:grayscale(1);opacity:.55}
+.card.off .nm{color:#8b877f}
+.card.off .pr{color:#a8a49c}
+.off-tag{
+  position:absolute;right:8px;top:8px;background:#c8321f;color:#fff;font-size:10px;font-weight:800;
+  padding:3px 7px;border-radius:6px;letter-spacing:-.01em;box-shadow:0 1px 2px rgba(0,0,0,.12)
+}
+.off-note{color:#c8321f;font-weight:700}
+.add.off,.add[disabled]{
+  background:#efece7;border-color:#ddd8cf;color:#a29d94;cursor:not-allowed;box-shadow:none
+}
+.add[disabled]:active{transform:none}
 .thumb{position:relative;aspect-ratio:1/1;background:#fff;padding:6px}
 .thumb img{width:100%;height:100%;object-fit:contain;display:block;border-radius:8px}
 .badge{
