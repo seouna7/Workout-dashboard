@@ -332,6 +332,8 @@
     el('mCtl').innerHTML = ctlHTML(modalSku);
   }
 
+  window.__openDetail = openDetail;  /* 화면 검수용 훅 */
+
   function closeDetail() {
     modal.hidden = true;
     modalSku = null;
