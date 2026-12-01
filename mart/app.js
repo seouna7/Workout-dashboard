@@ -13,6 +13,7 @@
 
   let activeCat = '전체';
   let query = '';
+  let onlyOk = false;
 
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} };
 
@@ -34,10 +35,29 @@
 
   /* ---------- grid ---------- */
   const grid = el('grid');
-  const frag = document.createDocumentFragment();
   const norm = s => (s || '').toLowerCase().replace(/\s+/g, '');
 
-  MART_ITEMS.forEach(it => {
+  /* 주문 가능 상품 먼저, 주문 불가 상품은 카테고리 순서대로 뒤에 모아 정렬 */
+  const catRank = c => { const i = MART_CATS.indexOf(c); return i < 0 ? 99 : i; };
+  const sorted = MART_ITEMS
+    .map((it, i) => ({ it, i }))
+    .sort((a, b) => {
+      const oa = a.it.unavailable ? 1 : 0, ob = b.it.unavailable ? 1 : 0;
+      if (oa !== ob) return oa - ob;
+      const ca = catRank(a.it.cat), cb = catRank(b.it.cat);
+      if (ca !== cb) return ca - cb;
+      return a.i - b.i;
+    })
+    .map(x => x.it);
+
+  const frag = document.createDocumentFragment();
+
+  sorted.forEach((it, idx) => {
+    const prev = idx > 0 ? sorted[idx - 1] : null;
+    if (it.unavailable) {
+      if (!prev || !prev.unavailable) frag.appendChild(groupRow('주문 불가 상품', '품절·판매 중지 · 카테고리별'));
+      if (!prev || !prev.unavailable || prev.cat !== it.cat) frag.appendChild(groupRow(it.cat, null, 'sub'));
+    }
     const card = document.createElement('article');
     card.className = 'card' + (it.unavailable ? ' off' : '');
     card.dataset.sku = it.sku;
@@ -64,6 +84,15 @@
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  function groupRow(title, note, cls) {
+    const d = document.createElement('div');
+    d.className = 'grp' + (cls ? ' ' + cls : '');
+    d.dataset.grp = '1';
+    if (cls === 'sub') d.dataset.grpcat = title;
+    d.innerHTML = `<span>${esc(title)}</span>${note ? `<em>${esc(note)}</em>` : ''}`;
+    return d;
   }
 
   grid.addEventListener('click', e => {
@@ -111,22 +140,36 @@
   const empty = el('empty');
 
   function render() {
-    let n = 0, total = 0;
-    const cards = grid.children;
-    for (const card of cards) {
+    let n = 0, total = 0, onShown = 0, offShown = 0;
+    const offByCat = new Map();
+    for (const card of grid.children) {
+      if (card.dataset.grp) continue;
       total++;
       const okCat = activeCat === '전체' || card.dataset.cat === activeCat;
       const okQ = !query || card.dataset.hay.includes(query);
-      const ok = okCat && okQ;
+      const isOff = card.classList.contains('off');
+      const ok = okCat && okQ && (!onlyOk || !isOff);
       card.style.display = ok ? '' : 'none';
-      if (ok) n++;
+      if (!ok) continue;
+      n++;
+      if (isOff) {
+        offShown++;
+        offByCat.set(card.dataset.cat, (offByCat.get(card.dataset.cat) || 0) + 1);
+      } else onShown++;
     }
-    const offTotal = MART_ITEMS.filter(it => it.unavailable).length;
-    const offShown = [...cards].filter(c => c.style.display !== 'none' && c.classList.contains('off')).length;
+    for (const g of grid.querySelectorAll('.grp')) {
+      const isSub = g.classList.contains('sub');
+      g.hidden = isSub
+        ? !(offShown > 0 && (offByCat.get(g.dataset.grpcat) || 0) > 0)
+        : !(offShown > 0 && onShown > 0);
+    }
     meta.textContent = ((query || activeCat !== '전체')
       ? `${activeCat === '전체' ? '전체' : activeCat} · ${n}개 품목`
-      : `전체 ${total}개 품목`) + (offShown ? ` · 주문 불가 ${offShown}개` : '');
+      : (onlyOk ? `주문 가능 ${n}개 품목` : `전체 ${total}개 품목`)) + (offShown ? ` · 주문 불가 ${offShown}개` : '');
     empty.hidden = n !== 0;
+    el('empty').innerHTML = query && onlyOk
+      ? '조건에 맞는 주문 가능 상품이 없습니다.<br><span>검색어를 바꾸거나 ‘주문 가능만 보기’를 해제해 보세요.</span>'
+      : '조건에 맞는 상품이 없습니다.<br><span>다른 검색어나 카테고리를 선택해 보세요.</span>';
   }
 
   const search = el('search');
@@ -138,6 +181,13 @@
   });
   clearBtn.addEventListener('click', () => {
     search.value = ''; query = ''; clearBtn.hidden = true; render(); search.focus();
+  });
+
+  const onlyOkBtn = el('onlyOk');
+  onlyOkBtn.addEventListener('click', () => {
+    onlyOk = !onlyOk;
+    onlyOkBtn.setAttribute('aria-pressed', onlyOk ? 'true' : 'false');
+    render();
   });
 
   /* ---------- cart panel ---------- */
