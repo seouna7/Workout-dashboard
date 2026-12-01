@@ -53,7 +53,7 @@
         <p class="spec">${esc(it.spec || '')}</p>
         <div class="bottom">
           <p class="pr ${it.price == null ? 'na' : ''}">${it.price == null ? '가격 문의' : fmt(it.price) + '<small>SAR</small>'}</p>
-          <span class="ctl"></span>
+          <span class="ctl">${ctlHTML(it.sku)}</span>
         </div>
       </div>`;
     frag.appendChild(card);
