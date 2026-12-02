@@ -406,44 +406,6 @@
     renderCart();
   });
 
-  /* ---------- 주문 모듈(orders.js) 연결 ---------- */
-  function setCartMap(map) {
-    cart = {};
-    Object.keys(map || {}).forEach(function (k) {
-      var q = Math.floor(Number(map[k]));
-      if (q > 0 && bySku.has(k) && !isOff(k)) cart[k] = Math.min(q, 999);
-    });
-    save();
-    [].forEach.call(grid.querySelectorAll('.card'), function (c) { paintCard(c.dataset.sku); });
-    renderCart();
-    if (modalSku) paintModalCtl();
-  }
-
-  function emptyCart() {
-    var skus = Object.keys(cart);
-    cart = {};
-    save();
-    skus.forEach(paintCard);
-    renderCart();
-  }
-
-  window.Mart = {
-    items: MART_ITEMS,
-    bySku: bySku,
-    get cart() { return cart; },
-    cartMap: function () { return Object.assign({}, cart); },
-    setCartMap: setCartMap,
-    clearCart: emptyCart,
-    setQty: setQty,
-    renderCart: renderCart,
-    render: render,
-    openCart: openCart,
-    closeCart: closeCart,
-    toast: toast,
-    openDetail: openDetail,
-    isOff: isOff
-  };
-
   /* ---------- init ---------- */
   Object.keys(cart).forEach(paintCard);
   render();

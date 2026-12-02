@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f4a">
+<title>세화식품 · 한국식품 온라인 주문</title>
+<meta name="description" content="세화식품 한국식품 431종. 원하는 상품을 담으면 수량·단가·총액이 바로 계산되고, 주문서를 바로 제출할 수 있습니다.">
+<link rel="stylesheet" href="styles.css?v=12">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="mark">세</div>
+      <div class="brand-txt">
+        <h1>세화식품</h1>
+        <p>SEHWA FOOD · 한국식품 주문</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="mini-btn" id="myOrdersBtn" type="button">내 주문</button>
+      <button class="cart-btn" id="openCart" aria-label="주문서 열기">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="search-wrap">
+    <svg class="s-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search" type="search" placeholder="상품명·영문·SKU 검색 (예: 신라면, 188)" autocomplete="off" aria-label="상품 검색">
+    <button id="clearSearch" class="s-clear" aria-label="검색어 지우기" hidden>×</button>
+  </div>
+
+  <nav class="chips" id="chips" aria-label="카테고리"></nav>
+
+  <div class="shopbar" id="shopBar" hidden>
+    <span class="sb-dot" aria-hidden="true"></span>
+    <span id="shopBarText"></span>
+  </div>
+</header>
+
+<main>
+  <div class="meta-row">
+    <p id="resultMeta">전체 431개 품목</p>
+    <button class="toggle" id="onlyOk" type="button" aria-pressed="false"><i aria-hidden="true"></i>주문 가능만 보기</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>조건에 맞는 상품이 없습니다.<br><span>다른 검색어나 카테고리를 선택해 보세요.</span></p>
+  <footer class="foot">
+    <p>세화식품 · 본 가격표는 2026-11-13 기준이며 실제 매장 가격과 다를 수 있습니다 · 모든 가격 단위 SAR</p>
+    <p class="foot-link"><a href="admin.html">관리자</a></p>
+  </footer>
+</main>
+
+<!-- 주문서 -->
+<aside class="cart" id="cart" aria-label="주문서">
+  <div class="cart-head">
+    <div>
+      <h2>주문서</h2>
+      <p id="cartSub">담긴 상품이 없습니다</p>
+    </div>
+    <button class="icon-btn" id="closeCart" aria-label="주문서 닫기">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="cart-list" id="cartList"></div>
+  <div class="cart-foot">
+    <div class="totals">
+      <div class="t-row"><span>총 수량</span><b id="sumQty">0개</b></div>
+      <div class="t-row total"><span>총액</span><b id="sumPrice">0.00 <small>SAR</small></b></div>
+    </div>
+    <div class="edit-bar" id="editBar" hidden>
+      <span>기존 주문 <b id="editId"></b> 수정 중</span>
+      <button type="button" id="editCancel">수정 취소</button>
+    </div>
+    <button class="primary" id="orderBtn">주문 제출</button>
+    <button class="primary" id="editSubmitBtn" hidden>주문 수정 제출</button>
+    <div class="cart-actions">
+      <button class="ghost" id="copyBtn">주문서 복사</button>
+      <button class="ghost" id="clearBtn">전체 삭제</button>
+      <button class="ghost" id="closeCart2">계속 쇼핑</button>
+    </div>
+    <p class="foot-note" id="cartNote" hidden></p>
+  </div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="bottombar" id="bottombar">
+  <div class="bb-info">
+    <span id="bbQty">0개 담음</span>
+    <b id="bbPrice">0.00 SAR</b>
+  </div>
+  <button id="bbOpen">주문서 보기</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 상품 상세 모달 -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-scrim" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mName">
+    <button class="modal-x" id="mClose" aria-label="상세 닫기">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="modal-body">
+      <div class="m-img">
+        <img id="mImg" alt="" width="420" height="420">
+        <span class="m-off" id="mOff" hidden>주문 불가</span>
+      </div>
+      <div class="m-info">
+        <p class="m-meta" id="mMeta"></p>
+        <h2 id="mName"></h2>
+        <p class="m-en" id="mEn"></p>
+        <p class="m-spec" id="mSpec"></p>
+        <div class="m-price-row">
+          <p class="m-price" id="mPrice"></p>
+          <span class="m-ctl" id="mCtl"></span>
+        </div>
+        <dl class="m-facts">
+          <div><dt>제품 설명</dt><dd id="mDesc"></dd></div>
+          <div id="mUseRow"><dt>이런 요리에</dt><dd id="mUse"></dd></div>
+          <div><dt>보관 방법</dt><dd id="mStore"></dd></div>
+          <div><dt>한국 가격 <em>쿠팡 기준</em></dt><dd id="mKrw"></dd></div>
+        </dl>
+        <a class="m-link" id="mLink" target="_blank" rel="noopener noreferrer">쿠팡에서 현재 가격 보기 →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 주문 제출 모달 -->
+<div class="modal" id="orderModal" hidden>
+  <div class="modal-scrim" data-close></div>
+  <div class="modal-card narrow" role="dialog" aria-modal="true" aria-labelledby="oTitle">
+    <button class="modal-x" data-close aria-label="닫기">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="panel" id="oForm">
+      <p class="m-meta" id="oMode">주문서 제출</p>
+      <h2 id="oTitle">주문 정보를 입력해 주세요</h2>
+      <p class="o-sum" id="oSum"></p>
+      <label class="fld"><span>이름 <em>*</em></span>
+        <input id="oName" maxlength="20" autocomplete="name" placeholder="주문자 이름"></label>
+      <label class="fld"><span>연락처 <i>선택</i></span>
+        <input id="oPhone" maxlength="40" inputmode="tel" placeholder="전화 또는 WhatsApp (선택)"></label>
+      <label class="fld" id="oPinRow"><span>4자리 비밀번호 <em>*</em></span>
+        <input id="oPin" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="숫자 4자리"></label>
+      <p class="o-help">비밀번호는 나중에 <b>내 주문</b>에서 주문을 불러와 수량을 고칠 때 씁니다.</p>
+      <p class="o-err" id="oErr" hidden></p>
+      <button class="primary wide" id="oSubmit">주문 제출</button>
+    </div>
+    <div class="panel center" id="oDone" hidden>
+      <div class="done-ico" aria-hidden="true">✓</div>
+      <h2>주문이 접수되었습니다</h2>
+      <p class="done-id">주문번호 <b id="oDoneId"></b></p>
+      <p class="done-sum" id="oDoneSum"></p>
+      <p class="o-help">이름과 4자리 비밀번호로 <b>내 주문</b>에서 언제든 수량을 고칠 수 있습니다.</p>
+      <button class="primary wide" data-close>확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 내 주문 모달 -->
+<div class="modal" id="myModal" hidden>
+  <div class="modal-scrim" data-close></div>
+  <div class="modal-card narrow" role="dialog" aria-modal="true" aria-labelledby="myTitle">
+    <button class="modal-x" data-close aria-label="닫기">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="panel" id="myLogin">
+      <p class="m-meta">내 주문 조회·수정</p>
+      <h2 id="myTitle">내 주문 찾기</h2>
+      <p class="o-help">주문할 때 입력한 이름과 4자리 비밀번호를 넣어 주세요.</p>
+      <label class="fld"><span>이름</span><input id="myName" maxlength="20" autocomplete="name" placeholder="주문자 이름"></label>
+      <label class="fld"><span>4자리 비밀번호</span><input id="myPin" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="숫자 4자리"></label>
+      <p class="o-err" id="myErr" hidden></p>
+      <button class="primary wide" id="myFind">주문 찾기</button>
+    </div>
+    <div class="panel" id="myResult" hidden>
+      <p class="m-meta">내 주문</p>
+      <h2>불러온 주문</h2>
+      <div class="my-list" id="myList"></div>
+      <button class="ghost wide" id="myAgain">다른 이름으로 찾기</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js?v=9"></script>
+<script src="details.js?v=10"></script>
+<script src="config.js?v=2"></script>
+<script src="api.js?v=4"></script>
+<script>
+(function () {
+  function load(src, next) {
+    var s = document.createElement('script');
+    s.src = src;
+    s.onload = function () { if (next) next(); };
+    s.onerror = function () { document.body.setAttribute('data-script-error', src); };
+    document.body.appendChild(s);
+  }
+  function boot() { load('app.js?v=12', function () { load('orders.js?v=3'); }); }
+  try {
+    if (window.SehwaAPI && SehwaAPI.hasRemote()) {
+      var done = false;
+      var go = function () { if (!done) { done = true; boot(); } };
+      setTimeout(go, 3200);
+      SehwaAPI.syncCatalog().then(go, go);
+    } else if (window.SehwaAPI) {
+      var local = SehwaAPI.readLocalMaster();
+      if (local) SehwaAPI.applyMaster(local);
+      boot();
+    } else { boot(); }
+  } catch (e) { boot(); }
+})();
+</script>
+</body>
+</html>
