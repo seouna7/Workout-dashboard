@@ -117,8 +117,23 @@
   }
   function saveDB(d) { try { localStorage.setItem(LS.db, JSON.stringify(d)); } catch (e) {} }
 
+  /* 저장된 마스터가 현재 카탈로그(data.js)보다 오래된 것이면 무시한다.
+     예전 배포의 마스터가 남아 있으면 이름·가격·주문가능여부를 되돌려 놓기 때문. */
+  function masterCoversCatalog(m) {
+    var cat = catalog();
+    if (!cat.length) return true;
+    if (!m || !m.length || m.length < cat.length) return false;
+    var have = {};
+    m.forEach(function (r) { have[String(r.sku)] = 1; });
+    for (var i = 0; i < cat.length; i++) if (!have[String(cat[i].sku)]) return false;
+    return true;
+  }
   function readLocalMaster() {
-    try { return JSON.parse(localStorage.getItem(LS.master) || 'null'); } catch (e) { return null; }
+    try {
+      var m = JSON.parse(localStorage.getItem(LS.master) || 'null');
+      if (m && m.length && !masterCoversCatalog(m)) return null;
+      return m;
+    } catch (e) { return null; }
   }
   /* 저장된 마스터가 없거나 비어 있으면 내장 카탈로그(data.js)를 기준으로 본다 */
   function localMasterRows() {
