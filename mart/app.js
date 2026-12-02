@@ -3,6 +3,7 @@
   const fmt = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const priceOf = it => it.price == null ? null : it.price;
   const el = id => document.getElementById(id);
+  const IMGVER = 'v2';
 
   /* ---------- state ---------- */
   let cart = {};
@@ -65,7 +66,7 @@
     card.dataset.hay = norm([it.name, it.en, it.sku, it.spec].join(' '));
     card.innerHTML = `
       <div class="thumb">
-        <img src="${it.img}" alt="${it.name}" loading="lazy" decoding="async" width="360" height="360">
+        <img src="${it.img}?v=${IMGVER}" alt="${it.name}" loading="lazy" decoding="async" width="360" height="360">
         <span class="badge">${it.cat.split('·')[0]}</span>
         ${it.unavailable ? '<span class="off-tag">주문 불가</span>' : ''}
       </div>
@@ -249,7 +250,7 @@
         const row = document.createElement('div');
         row.className = 'citem';
         row.innerHTML = `
-          <img src="${it.img}" alt="" loading="lazy" width="56" height="56">
+          <img src="${it.img}?v=${IMGVER}" alt="" loading="lazy" width="56" height="56">
           <div class="ci-main">
             <p class="ci-nm">${esc(it.name)}</p>
             <p class="ci-sub">${esc(it.spec || '')} · ${it.price == null ? '가격 문의' : fmt(it.price) + ' SAR'}${q > 1 ? ' × ' + q : ''}</p>
@@ -289,7 +290,7 @@
     if (!it) return;
     const d = (typeof MART_DETAILS !== 'undefined' && MART_DETAILS[sku]) || {};
     modalSku = sku;
-    el('mImg').src = it.img;
+    el('mImg').src = it.img + '?v=' + IMGVER;
     el('mImg').alt = it.name;
     el('mOff').hidden = !it.unavailable;
     el('mMeta').textContent = `${it.cat} · SKU ${it.sku}`;
