@@ -355,7 +355,8 @@
         if (name && !similar(old.name, name)) changes.push('name');
         if (spec && normKey(old.spec) !== normKey(spec)) changes.push('spec');
         var oldP = old.price == null ? null : round2(old.price);
-        if (oldP !== price) changes.push('price');
+        // 0.01 이내 차이는 반올림 차이로 보고 변경에서 제외
+        if (oldP === null ? price !== null : (price === null || Math.abs(oldP - price) > 0.011)) changes.push('price');
         if (!!old.available !== !red) changes.push('avail');
       }
       rows.push({
@@ -391,7 +392,8 @@
     } else {
       tb.innerHTML = list.map(function (r) {
         var i = p.rows.indexOf(r);
-        var checked = r.isNew || r.changes.length ? ' checked' : '';
+        var auto = r.isNew || r.changes.some(function (c) { return c !== 'name'; });
+        var checked = auto ? ' checked' : '';
         var priceCell = r.isNew
           ? '<input type="number" step="0.01" min="0" data-price="' + i + '" value="' + (r.price == null ? '' : r.price) + '">'
           : (r.changes.indexOf('price') >= 0
@@ -484,7 +486,7 @@
     if (!p) return;
     [].forEach.call($('diffTable').querySelectorAll('[data-pick]'), function (chk) {
       var row = p.rows[Number(chk.dataset.pick)];
-      chk.checked = !!(row && (row.isNew || row.changes.length));
+      chk.checked = !!(row && (row.isNew || row.changes.some(function (c) { return c !== 'name'; })));
     });
   });
   $('diffTable').addEventListener('input', function (e) {
