@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f6f4a">
+<title>세화식품 · 관리자</title>
+<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="admin.css?v=1">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
+        onerror="window.__xlsxFailed=true"></script>
+</head>
+<body class="admin-body">
+
+<header class="a-top">
+  <div class="a-top-in">
+    <div class="a-brand"><span class="mark">세</span><b>세화식품 관리자</b></div>
+    <div class="a-top-right">
+      <span class="a-badge" id="connBadge">연결 확인 중</span>
+      <a class="a-link" href="index.html">쇼핑몰로</a>
+    </div>
+  </div>
+</header>
+
+<main class="a-wrap">
+
+  <!-- 로그인 -->
+  <section class="a-card gate" id="gate">
+    <h1>관리자 로그인</h1>
+    <p class="a-sub">관리자 비밀번호를 입력해 주세요. 초기 비밀번호는 <b>sehwa2026</b>이며, 로그인 후 설정에서 반드시 바꿔 주세요.</p>
+    <label class="fld"><span>관리자 비밀번호</span>
+      <input id="gatePin" type="password" autocomplete="current-password" placeholder="비밀번호"></label>
+    <p class="o-err" id="gateErr" hidden></p>
+    <button class="primary wide" id="gateBtn">들어가기</button>
+    <details class="a-conn">
+      <summary>웹앱 주소 연결 (처음 한 번)</summary>
+      <p class="a-sub">Apps Script 배포 후 나온 <code>.../exec</code> 주소를 넣으세요. 비워 두면 이 브라우저에서만 동작하는 로컬 테스트 모드가 됩니다.</p>
+      <label class="fld"><span>Apps Script 웹앱 URL</span>
+        <input id="gateUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
+      <div class="a-row">
+        <button class="ghost" id="gateSaveUrl">주소 저장</button>
+        <button class="ghost" id="gateTest">연결 테스트</button>
+      </div>
+      <p class="a-note" id="gateUrlNote"></p>
+    </details>
+  </section>
+
+  <!-- 관리 화면 -->
+  <section id="app" hidden>
+    <nav class="a-tabs" role="tablist">
+      <button class="a-tab on" data-tab="orders" role="tab">주문 현황</button>
+      <button class="a-tab" data-tab="products" role="tab">상품·엑셀 반영</button>
+      <button class="a-tab" data-tab="settings" role="tab">설정</button>
+    </nav>
+
+    <!-- 주문 -->
+    <div class="a-panel" id="tab-orders">
+      <div class="a-stats" id="aStats"></div>
+      <div class="a-card">
+        <div class="a-card-head">
+          <h2>주문 목록</h2>
+          <div class="a-row">
+            <button class="ghost sm" id="aRefresh">새로고침</button>
+            <button class="ghost sm" id="aCsv">CSV 내려받기</button>
+          </div>
+        </div>
+        <div class="a-table-wrap">
+          <table class="a-table" id="aOrders">
+            <thead><tr><th>주문ID</th><th>제출</th><th>주문자</th><th>연락처</th><th>품목</th><th>수량</th><th>총액(SAR)</th><th>상태</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="a-note" id="aOrdersNote"></p>
+      </div>
+    </div>
+
+    <!-- 상품 -->
+    <div class="a-panel" id="tab-products" hidden>
+      <div class="a-card">
+        <h2>새 엑셀 파일 반영</h2>
+        <p class="a-sub">세화식품 가격표 엑셀(<code>.xlsx</code>)을 끌어다 놓으면 브라우저에서 바로 읽습니다. <b>붉은색 글자/셀</b>은 자동으로 <b>주문 불가</b>로 처리되고, 가격·규격·신상품 변경을 미리 보여 드립니다. 파일은 서버로 올라가지 않습니다.</p>
+        <div class="drop" id="drop">
+          <input type="file" id="file" accept=".xlsx,.xls" hidden>
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          <p><b>엑셀 파일을 여기로 끌어다 놓기</b><span>또는 눌러서 파일 선택 · .xlsx / .xls</span></p>
+        </div>
+        <div class="a-row a-row-gap">
+          <button class="ghost sm" id="dlMaster">현재 상품마스터 CSV</button>
+          <span class="a-note" id="lastApply"></span>
+        </div>
+      </div>
+
+      <div class="a-card" id="parseCard" hidden>
+        <div class="a-card-head">
+          <h2>변경사항 미리보기</h2>
+          <span class="a-note" id="parseSummary"></span>
+        </div>
+        <div class="a-row a-row-gap">
+          <label class="a-check"><input type="checkbox" id="showSame"> 변경 없는 상품도 보기</label>
+          <button class="ghost sm" id="onlyChangedOn">변경 항목만 선택</button>
+        </div>
+        <div class="a-table-wrap tall">
+          <table class="a-table" id="diffTable">
+            <thead><tr>
+              <th class="w-chk"><input type="checkbox" id="checkAll" checked></th>
+              <th>구분</th><th>SKU</th><th>상품명</th><th>규격</th><th>단가(SAR)</th><th>주문</th><th>비고</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="a-actions">
+          <button class="primary" id="applyBtn">선택 항목 반영</button>
+          <button class="ghost" id="cancelParse">취소</button>
+        </div>
+        <p class="a-note" id="applyNote"></p>
+      </div>
+    </div>
+
+    <!-- 설정 -->
+    <div class="a-panel" id="tab-settings" hidden>
+      <div class="a-card">
+        <h2>주문 마감</h2>
+        <p class="a-sub">마감하면 쇼핑몰에서 새 주문 제출과 수정이 막히고, 방문자에게 안내 문구가 보입니다.</p>
+        <label class="a-switch">
+          <input type="checkbox" id="setClosed">
+          <span class="track"><i></i></span>
+          <b id="closedLabel">주문 받는 중</b>
+        </label>
+      </div>
+
+      <div class="a-card">
+        <h2>공지사항</h2>
+        <p class="a-sub">쇼핑몰 상단에 표시됩니다. 비우면 표시하지 않습니다.</p>
+        <textarea id="setNotice" rows="3" maxlength="500" placeholder="예) 이번 주 주문은 목요일 밤 12시까지입니다."></textarea>
+        <div class="a-row"><button class="ghost sm" id="saveNotice">공지 저장</button></div>
+      </div>
+
+      <div class="a-card">
+        <h2>연결 정보</h2>
+        <dl class="a-kv">
+          <div><dt>연결 상태</dt><dd id="connText">-</dd></div>
+          <div><dt>웹앱 URL</dt><dd id="connUrl">-</dd></div>
+          <div><dt>구글 시트</dt><dd id="connSheet">-</dd></div>
+          <div><dt>상품 수</dt><dd id="connProducts">-</dd></div>
+          <div><dt>마지막 상품 반영</dt><dd id="connApply">-</dd></div>
+        </dl>
+        <label class="fld"><span>웹앱 URL 바꾸기</span>
+          <input id="setUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
+        <div class="a-row">
+          <button class="ghost sm" id="saveUrl">저장</button>
+          <button class="ghost sm" id="testUrl">연결 테스트</button>
+        </div>
+        <p class="a-note">모든 방문자에게 적용하려면 <code>config.js</code>의 <code>gasUrl</code>에도 같은 주소를 넣고 배포하세요. 여기서 저장한 주소는 이 브라우저에만 적용됩니다.</p>
+      </div>
+
+      <div class="a-card">
+        <h2>관리자 비밀번호 변경</h2>
+        <div class="a-row a-row-2">
+          <label class="fld"><span>현재 비밀번호</span><input id="pinOld" type="password"></label>
+          <label class="fld"><span>새 비밀번호 (6자 이상)</span><input id="pinNew" type="password"></label>
+        </div>
+        <div class="a-row"><button class="ghost sm" id="savePin">변경</button></div>
+        <p class="a-note" id="pinNote"></p>
+      </div>
+
+      <div class="a-card danger">
+        <h2>처음 설치 안내</h2>
+        <ol class="a-ol">
+          <li>Apps Script에 <code>Code.gs</code>·<code>Seed.gs</code>를 붙여넣고 <code>setup</code> 실행 → 시트 자동 생성</li>
+          <li>배포 → 새 배포 → 웹 앱 → 실행: 나 / 액세스: 모든 사용자 → <code>/exec</code> 주소 복사</li>
+          <li>위 ‘웹앱 URL’에 주소를 넣고 연결 테스트 → <b>연결됨</b> 확인</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js?v=9"></script>
+<script src="config.js?v=1"></script>
+<script src="api.js?v=1"></script>
+<script src="admin.js?v=1"></script>
+</body>
+</html>

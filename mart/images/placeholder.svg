@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360" role="img" aria-label="상품 이미지 준비 중">
+  <rect width="360" height="360" fill="#f6f3ee"/>
+  <rect x="1" y="1" width="358" height="358" fill="none" stroke="#e8e4dc"/>
+  <g fill="#b9b3a7">
+    <rect x="96" y="112" width="168" height="128" rx="12" fill="#fff" stroke="#d8d2c6" stroke-width="3"/>
+    <circle cx="132" cy="146" r="12"/>
+    <path d="M108 222l44-46 30 32 22-20 42 34z"/>
+  </g>
+  <text x="180" y="282" text-anchor="middle" font-family="-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="16" fill="#8b9099">이미지 준비 중</text>
+</svg>

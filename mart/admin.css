@@ -1,0 +1,87 @@
+/* 세화식품 관리자 페이지 스타일 */
+.admin-body{background:#f4f1ea;padding-bottom:40px}
+.a-top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.a-top-in{max-width:1060px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
+.a-brand{display:flex;align-items:center;gap:9px;font-size:15px}
+.a-brand .mark{width:30px;height:30px;border-radius:9px;font-size:14px}
+.a-top-right{display:flex;align-items:center;gap:10px;font-size:12px}
+.a-badge{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:#eee9df;color:#6b6459}
+.a-badge.on{background:var(--accent-soft);color:var(--accent-dark)}
+.a-badge.off{background:#fdecea;color:#a12b1c}
+.a-link{color:var(--ink-2);text-decoration:none;border-bottom:1px dotted var(--ink-3)}
+.a-wrap{max-width:1060px;margin:0 auto;padding:18px 16px}
+.a-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.a-card h1{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.a-card h2{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.a-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.a-sub{font-size:12.5px;color:var(--ink-2);line-height:1.55;margin-top:6px}
+.a-sub code,.a-note code{background:#f4f1ea;border-radius:5px;padding:1px 5px;font-size:11.5px}
+.a-note{font-size:11.5px;color:var(--ink-3);line-height:1.5;margin-top:8px}
+.a-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.a-row-gap{margin-top:12px}
+.a-row-2{gap:12px}
+.a-row-2 .fld{flex:1;min-width:180px}
+.ghost.sm{flex:none;height:34px;padding:0 12px;font-size:12px;width:auto}
+.a-check{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2)}
+.a-kv{display:flex;flex-direction:column;gap:8px;margin:12px 0 14px}
+.a-kv>div{display:flex;gap:10px;font-size:12.5px}
+.a-kv dt{width:120px;flex:none;color:var(--ink-3);font-weight:700}
+.a-kv dd{margin:0;color:var(--ink-2);word-break:break-all}
+.a-ol{font-size:12.5px;color:var(--ink-2);line-height:1.7;padding-left:18px;margin-top:8px}
+.a-ol code{background:#f4f1ea;border-radius:5px;padding:1px 5px;font-size:11.5px}
+.a-card.danger{border-color:#f0d9d5;background:#fffdfc}
+.a-tabs{display:flex;gap:6px;margin-bottom:14px;overflow:auto}
+.a-tab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-size:12.5px;font-weight:800;color:var(--ink-2);white-space:nowrap}
+.a-tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.a-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.a-stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.a-stat span{display:block;font-size:11.5px;color:var(--ink-3);font-weight:700}
+.a-stat b{display:block;font-size:21px;font-weight:800;letter-spacing:-.02em;margin-top:3px}
+.a-stat b small{font-size:11px;color:var(--ink-3);font-weight:700;margin-left:2px}
+.a-table-wrap{overflow:auto;max-height:46vh;border:1px solid var(--line);border-radius:12px}
+.a-table-wrap.tall{max-height:56vh}
+.a-table{width:100%;border-collapse:collapse;font-size:12px}
+.a-table th{position:sticky;top:0;background:#f7f4ee;text-align:left;padding:9px 10px;font-weight:800;color:var(--ink-2);border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+.a-table td{padding:8px 10px;border-bottom:1px solid #f0ece5;vertical-align:top;color:var(--ink-2)}
+.a-table tr:last-child td{border-bottom:0}
+.a-table td b{color:var(--ink)}
+.a-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.a-table .w-chk{width:34px}
+.a-table tr.gone{opacity:.45}
+.a-table .tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:5px;padding:2px 6px;white-space:nowrap}
+.tag.new{background:#e7f4ec;color:#166443}
+.tag.price{background:#fdeeee;color:#a12b1c}
+.tag.spec{background:#fff3e0;color:#a25a00}
+.tag.name{background:#eef2fb;color:#2b4f9e}
+.tag.avail{background:#f3e9f7;color:#6b2f86}
+.tag.same{background:#f2f0ec;color:#7b756b}
+.tag.red{background:#fdecea;color:#a12b1c}
+.a-table input[type=text],.a-table input[type=number],.a-table select{height:30px;border:1px solid var(--line);border-radius:7px;padding:0 7px;font-size:12px;width:100%;min-width:70px;background:#fff}
+.drop{border:2px dashed #d8d2c5;border-radius:14px;background:#fbf9f5;padding:28px 16px;text-align:center;color:var(--ink-3);cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-dark)}
+.drop svg{color:var(--accent)}
+.drop p{font-size:13px;margin-top:8px;color:var(--ink-2)}
+.drop p b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:2px}
+.drop p span{font-size:11.5px;color:var(--ink-3)}
+.drop.busy{pointer-events:none;opacity:.6}
+.a-actions{display:flex;gap:8px;margin-top:14px}
+.a-actions .primary{width:auto;flex:1;height:42px;font-size:14px}
+.a-actions .ghost{flex:none;width:auto;padding:0 16px;height:42px}
+.a-switch{display:flex;align-items:center;gap:10px;margin-top:14px;cursor:pointer;font-size:13px}
+.a-switch input{position:absolute;opacity:0;pointer-events:none}
+.a-switch .track{width:46px;height:26px;border-radius:999px;background:#ddd7cc;position:relative;transition:.16s;flex:none}
+.a-switch .track i{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.16s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.a-switch input:checked+.track{background:var(--accent)}
+.a-switch input:checked+.track i{left:23px}
+.a-switch b{font-weight:800}
+.a-switch input:checked~b{color:var(--accent-dark)}
+textarea#setNotice{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;font-family:inherit;resize:vertical;margin-top:10px}
+#gatePin{margin-top:10px}
+.gate{max-width:460px;margin:40px auto}
+.a-conn{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.a-conn summary{font-size:12px;font-weight:800;color:var(--accent-dark);cursor:pointer}
+@media(max-width:720px){
+  .a-stats{grid-template-columns:repeat(2,1fr)}
+  .a-kv dt{width:92px}
+  .gate{margin:12px auto}
+}
