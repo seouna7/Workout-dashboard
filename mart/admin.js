@@ -392,7 +392,7 @@
     } else {
       tb.innerHTML = list.map(function (r) {
         var i = p.rows.indexOf(r);
-        var auto = r.isNew || r.changes.some(function (c) { return c !== 'name'; });
+        var auto = r.isNew || r.changes.indexOf('avail') >= 0 || r.changes.indexOf('price') >= 0;
         var checked = auto ? ' checked' : '';
         var priceCell = r.isNew
           ? '<input type="number" step="0.01" min="0" data-price="' + i + '" value="' + (r.price == null ? '' : r.price) + '">'
@@ -486,7 +486,7 @@
     if (!p) return;
     [].forEach.call($('diffTable').querySelectorAll('[data-pick]'), function (chk) {
       var row = p.rows[Number(chk.dataset.pick)];
-      chk.checked = !!(row && (row.isNew || row.changes.some(function (c) { return c !== 'name'; })));
+      chk.checked = !!(row && (row.isNew || row.changes.indexOf('avail') >= 0 || row.changes.indexOf('price') >= 0));
     });
   });
   $('diffTable').addEventListener('input', function (e) {
