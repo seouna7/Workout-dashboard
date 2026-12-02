@@ -113,6 +113,12 @@
   function readLocalMaster() {
     try { return JSON.parse(localStorage.getItem(LS.master) || 'null'); } catch (e) { return null; }
   }
+  /* 저장된 마스터가 없거나 비어 있으면 내장 카탈로그(data.js)를 기준으로 본다 */
+  function localMasterRows() {
+    var m = readLocalMaster();
+    if (m && m.length) return m;
+    return (window.MART_ITEMS || []).map(localRow);
+  }
   function saveLocalMaster(list) {
     try { localStorage.setItem(LS.master, JSON.stringify(list)); } catch (e) {}
   }
@@ -126,7 +132,8 @@
   function money(n) { return Math.round((Number(n) || 0) * 100) / 100; }
 
   function localItems(rawItems, db) {
-    var master = readLocalMaster() || (window.MART_ITEMS || []);
+    var master = readLocalMaster();
+    if (!master || !master.length) master = window.MART_ITEMS || [];
     var by = {};
     master.forEach(function (m) { by[String(m.sku)] = m; });
     var items = [], qty = 0, total = 0, ask = 0, bad = [];
@@ -159,11 +166,14 @@
           case 'public':
             return {
               closed: !!db.settings.closed, notice: db.settings.notice || '',
-              productCount: (readLocalMaster() || window.MART_ITEMS || []).length,
+              productCount: localMasterRows().length,
               updatedAt: db.settings.updatedAt || '', local: true
             };
-          case 'products':
-            return { products: readLocalMaster() || (window.MART_ITEMS || []).map(localRow) };
+          case 'products': {
+            var lm = readLocalMaster();
+            if (!lm || !lm.length) lm = (window.MART_ITEMS || []).map(localRow);
+            return { products: lm };
+          }
           case 'submit': {
             if (db.settings.closed) { var e1 = new Error('지금은 주문이 마감되었습니다.'); e1.code = 'closed'; throw e1; }
             var name = String(payload.name || '').trim();
@@ -209,8 +219,8 @@
               closed: !!db.settings.closed, notice: db.settings.notice || '',
               lastApply: db.settings.updatedAt || '', sheetUrl: '', local: true,
               counts: {
-                products: (readLocalMaster() || window.MART_ITEMS || []).length,
-                available: (readLocalMaster() || window.MART_ITEMS || []).filter(function (m) { return m.available !== false && !m.unavailable; }).length,
+                products: localMasterRows().length,
+                available: localMasterRows().filter(function (m) { return m.available !== false && !m.unavailable; }).length,
                 orders: db.orders.length,
                 todayOrders: db.orders.filter(function (o) { return o.submittedAt.slice(0, 10) === stamp().slice(0, 10); }).length,
                 todayTotal: money(db.orders.filter(function (o) { return o.submittedAt.slice(0, 10) === stamp().slice(0, 10); }).reduce(function (s, o) { return s + o.total; }, 0)),
@@ -220,7 +230,7 @@
           case 'adminOrders':
             return { orders: db.orders.slice().reverse(), total: db.orders.length };
           case 'adminApply': {
-            var list = readLocalMaster() || (window.MART_ITEMS || []).map(localRow);
+            var list = localMasterRows();
             var by = {};
             list.forEach(function (m) { by[String(m.sku)] = m; });
             var added = 0, updated = 0;
