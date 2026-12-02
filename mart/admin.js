@@ -37,6 +37,47 @@
   function norm(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase();
   }
+  function normKey(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
+  }
+  function similar(a, b) {
+    var x = normKey(a), y = normKey(b);
+    if (!x || !y) return false;
+    return x === y || x.indexOf(y) >= 0 || y.indexOf(x) >= 0;
+  }
+  function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+
+  /* 엑셀 DESCRIPTION 한 칸에 영문명 + 한글명 + 규격이 붙어 있다.
+     예) "JA PONICA RICE 베트남산 (한국미)쌀 5KG / PACK" → en/name/spec */
+  function splitDesc(desc) {
+    var s = String(desc == null ? '' : desc).replace(/\s+/g, ' ').trim();
+    s = s.replace(/\s*\/\s*(PACK|BOX|BAG|CASE|EA)\s*$/i, '').trim();
+    var spec = '';
+    var pats = [
+      /(\d[\d.,]*\s*[*x×]\s*\d[\d.,]*\s*(?:KG|G|ML|L))$/i,
+      /(\d+\s*(?:T|EA|P|매|입|개입|개)\s*[×x]\s*\d+)$/i,
+      /(\d[\d.,]*\s*(?:KG|G|ML|L|M))$/i,
+      /(\d+)\s*(개입|입|매)$/
+    ];
+    for (var i = 0; i < pats.length; i++) {
+      var m = s.match(pats[i]);
+      if (m) {
+        spec = m[1].replace(/\s+/g, '').toUpperCase();
+        s = s.slice(0, m.index).trim();
+        break;
+      }
+    }
+    var k = s.match(/[가-힣]/);
+    var en = '', name = s;
+    if (k) {
+      var idx = s.indexOf(k[0]);
+      en = s.slice(0, idx).trim();
+      name = s.slice(idx).trim();
+    }
+    name = name.replace(/^[\s\-_,]+|[\s\-_,]+$/g, '');
+    en = en.replace(/\s+/g, ' ').trim();
+    return { name: name || s, en: en, spec: spec };
+  }
   function call(action, payload) {
     return API.call(action, Object.assign({ pin: pin }, payload || {}));
   }
@@ -246,7 +287,7 @@
     return { name: pref, ws: wb.Sheets[pref] };
   }
 
-  function parseWorkbook(buf) {
+  function parseWorkbook(buf, redSet) {
     if (typeof XLSX === 'undefined') {
       throw new Error('엑셀을 읽는 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.');
     }
@@ -290,31 +331,38 @@
       if (!sku || !/\d/.test(sku) || sku.length > 14) continue;
       if (seen[sku]) continue;
       seen[sku] = 1;
-      var name = String(val(rr, cols.desc) || '').replace(/\s+/g, ' ').trim();
-      if (!name) continue;
-      var spec = String(val(rr, cols.pack) || '').trim();
+      var descRaw = String(val(rr, cols.desc) || '').replace(/\s+/g, ' ').trim();
+      if (!descRaw) continue;
+      var parsed = splitDesc(descRaw);
+      var name = parsed.name;
+      var spec = parsed.spec || String(val(rr, cols.pack) || '').trim();
+      if (normKey(spec) === 'pack' || normKey(spec) === 'box') spec = '';
       var priceRaw = val(rr, cols.price);
-      var price = priceRaw === '' || priceRaw == null ? null : Number(String(priceRaw).replace(/[^0-9.]/g, ''));
+      var price = priceRaw === '' || priceRaw == null ? null : round2(String(priceRaw).replace(/[^0-9.]/g, ''));
       if (price != null && (isNaN(price) || price < 0)) price = null;
-      var red = false;
-      var from = Math.max(range.s.c, (cols.sku || 0) - 1);
-      var to = Math.min(range.e.c, (cols.price || cols.desc) + 2);
-      for (var cc = from; cc <= to; cc++) { if (cellRed(ws, rr, cc)) { red = true; break; } }
+
+      var red = !!(redSet && redSet.has(rr + 1));
+      if (!red) {
+        var from = Math.max(range.s.c, (cols.sku || 0) - 1);
+        var to = Math.min(range.e.c, (cols.price || cols.desc) + 2);
+        for (var cc = from; cc <= to; cc++) { if (cellRed(ws, rr, cc)) { red = true; break; } }
+      }
 
       var old = bySku[sku] || null;
       var changes = [];
       if (!old) changes.push('new');
       else {
-        if (old.name !== name) changes.push('name');
-        if (String(old.spec || '') !== spec) changes.push('spec');
-        if ((old.price == null ? null : Number(old.price)) !== price) changes.push('price');
+        if (!similar(old.name, name)) changes.push('name');
+        if (normKey(old.spec) !== normKey(spec)) changes.push('spec');
+        var oldP = old.price == null ? null : round2(old.price);
+        if (oldP !== price) changes.push('price');
         if (!!old.available !== !red) changes.push('avail');
       }
       rows.push({
         sku: sku, name: name, spec: spec, price: price,
         available: !red, red: red,
         cat: old ? old.cat : '건어물·김·기타',
-        en: old ? old.en : '',
+        en: old ? old.en : parsed.en,
         img: old ? old.img : '',
         old: old || null,
         changes: changes,
@@ -390,17 +438,24 @@
     loadMaster().then(function () {
       var reader = new FileReader();
       reader.onload = function () {
-        try {
-          var parsed = parseWorkbook(reader.result);
-          parsed.fileName = file.name;
-          state.parsed = parsed;
-          renderDiff();
-          toast(file.name + ' · ' + parsed.rows.length + '행을 읽었습니다.');
-        } catch (e) {
-          toast(e.message || '엑셀을 읽지 못했습니다.', true);
-        } finally {
-          drop.classList.remove('busy');
-        }
+        var buf = reader.result;
+        var redPromise = (window.XlsxRed && /\.xlsx$/i.test(file.name))
+          ? window.XlsxRed.redRows(buf).catch(function () { return null; })
+          : Promise.resolve(null);
+        redPromise.then(function (redSet) {
+          try {
+            var parsed = parseWorkbook(buf, redSet);
+            parsed.fileName = file.name;
+            parsed.redKnown = !!redSet;
+            state.parsed = parsed;
+            renderDiff();
+            toast(file.name + ' · ' + parsed.rows.length + '행' + (redSet ? ' · 붉은색 ' + redSet.size + '행' : ''));
+          } catch (e) {
+            toast(e.message || '엑셀을 읽지 못했습니다.', true);
+          } finally {
+            drop.classList.remove('busy');
+          }
+        });
       };
       reader.onerror = function () { drop.classList.remove('busy'); toast('파일을 읽지 못했습니다.', true); };
       reader.readAsArrayBuffer(file);

@@ -235,7 +235,19 @@
               }
             };
           case 'adminOrders':
-            return { orders: db.orders.slice().reverse(), total: db.orders.length };
+            return {
+              orders: db.orders.slice().reverse().map(function (o) {
+                var q = 0;
+                (o.items || []).forEach(function (it) { q += Number(it.qty) || 0; });
+                return {
+                  orderId: o.orderId, submittedAt: o.submittedAt, updatedAt: o.updatedAt,
+                  name: o.name, phone: o.phone, status: o.status,
+                  totalQty: o.totalQty || q, total: o.total, itemCount: (o.items || []).length,
+                  summary: (o.items || []).map(function (it) { return it.name + ' x' + it.qty; }).join(' / ')
+                };
+              }),
+              total: db.orders.length
+            };
           case 'adminApply': {
             var list = localMasterRows();
             var by = {};
