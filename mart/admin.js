@@ -335,8 +335,8 @@
       if (!descRaw) continue;
       var parsed = splitDesc(descRaw);
       var name = parsed.name;
-      var spec = parsed.spec || String(val(rr, cols.pack) || '').trim();
-      if (normKey(spec) === 'pack' || normKey(spec) === 'box') spec = '';
+      // PACKING 열은 무게가 아니라 단위(PACK/BOT/CUP…)라서 규격으로 쓰지 않는다.
+      var spec = parsed.spec || '';
       var priceRaw = val(rr, cols.price);
       var price = priceRaw === '' || priceRaw == null ? null : round2(String(priceRaw).replace(/[^0-9.]/g, ''));
       if (price != null && (isNaN(price) || price < 0)) price = null;
@@ -352,8 +352,8 @@
       var changes = [];
       if (!old) changes.push('new');
       else {
-        if (!similar(old.name, name)) changes.push('name');
-        if (normKey(old.spec) !== normKey(spec)) changes.push('spec');
+        if (name && !similar(old.name, name)) changes.push('name');
+        if (spec && normKey(old.spec) !== normKey(spec)) changes.push('spec');
         var oldP = old.price == null ? null : round2(old.price);
         if (oldP !== price) changes.push('price');
         if (!!old.available !== !red) changes.push('avail');
