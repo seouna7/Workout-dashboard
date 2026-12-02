@@ -55,9 +55,14 @@ function setup() {
     try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; }
   }
   if (!ss) {
-    ss = SpreadsheetApp.create('세화식품_주문관리');
-    props.setProperty('SPREADSHEET_ID', ss.getId());
+    // ① 시트에 붙인(bound) 스크립트면 그 시트를 그대로 사용
+    try { ss = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) { ss = null; }
   }
+  if (!ss) {
+    // ② 독립 스크립트면 새로 만든다
+    ss = SpreadsheetApp.create('세화식품_주문관리');
+  }
+  props.setProperty('SPREADSHEET_ID', ss.getId());
   ensureTabs_(ss);
   seedMasterIfEmpty_(ss);
   initSettings_(ss);
