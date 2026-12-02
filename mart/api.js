@@ -12,6 +12,13 @@
   };
 
   function cfg() { return (window.SEHWA_CONFIG || {}); }
+
+  /* data.js의 const MART_ITEMS는 window 속성이 아니라 전역 어휘 스코프에 있다.
+     bare 이름으로 접근하고, 불가능하면 빈 배열. */
+  function catalog() {
+    try { if (typeof MART_ITEMS !== 'undefined' && MART_ITEMS) return MART_ITEMS; } catch (e) {}
+    return window.MART_ITEMS || [];
+  }
   function gasUrl() {
     var u = '';
     try { u = localStorage.getItem(LS.url) || ''; } catch (e) {}
@@ -117,7 +124,7 @@
   function localMasterRows() {
     var m = readLocalMaster();
     if (m && m.length) return m;
-    return (window.MART_ITEMS || []).map(localRow);
+    return catalog().map(localRow);
   }
   function saveLocalMaster(list) {
     try { localStorage.setItem(LS.master, JSON.stringify(list)); } catch (e) {}
@@ -133,7 +140,7 @@
 
   function localItems(rawItems, db) {
     var master = readLocalMaster();
-    if (!master || !master.length) master = window.MART_ITEMS || [];
+    if (!master || !master.length) master = catalog();
     var by = {};
     master.forEach(function (m) { by[String(m.sku)] = m; });
     var items = [], qty = 0, total = 0, ask = 0, bad = [];
@@ -171,7 +178,7 @@
             };
           case 'products': {
             var lm = readLocalMaster();
-            if (!lm || !lm.length) lm = (window.MART_ITEMS || []).map(localRow);
+            if (!lm || !lm.length) lm = catalog().map(localRow);
             return { products: lm };
           }
           case 'submit': {
@@ -280,14 +287,14 @@
   var lastSync = null;
 
   function applyMaster(rows) {
-    if (!rows || !rows.length || !window.MART_ITEMS) return 0;
+    if (!rows || !rows.length || !catalog().length) return 0;
     var idx = {};
-    window.MART_ITEMS.forEach(function (it) { idx[String(it.sku)] = it; });
+    catalog().forEach(function (it) { idx[String(it.sku)] = it; });
     var changed = 0;
     rows.forEach(function (r) {
       var it = idx[String(r.sku)];
       if (!it) {
-        window.MART_ITEMS.push({
+        catalog().push({
           sku: String(r.sku), name: r.name, en: r.en || '', spec: r.spec || '',
           price: r.price == null ? null : Number(r.price), cat: r.cat || '기타',
           img: r.img ? (String(r.img).indexOf('images/') === 0 ? r.img : 'images/' + String(r.img).replace(/^.*\//, '')) : 'images/placeholder.svg',

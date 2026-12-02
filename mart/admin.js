@@ -16,7 +16,7 @@
     closed: false
   };
 
-  var CATS = (window.MART_CATS || ['전체', '쌀·잡곡·햇반', '면·라면', '장류·양념·오일', '냉동·만두·어묵·떡', '김치·반찬·젓갈', '과자·간식·음료·커피', '건어물·김·기타']).filter(function (c) { return c !== '전체'; });
+  var CATS = ((typeof MART_CATS !== 'undefined' ? MART_CATS : window.MART_CATS) || ['전체', '쌀·잡곡·햇반', '면·라면', '장류·양념·오일', '냉동·만두·어묵·떡', '김치·반찬·젓갈', '과자·간식·음료·커피', '건어물·김·기타']).filter(function (c) { return c !== '전체'; });
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
