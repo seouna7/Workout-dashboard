@@ -3,7 +3,7 @@
   const fmt = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const priceOf = it => it.price == null ? null : it.price;
   const el = id => document.getElementById(id);
-  const IMGVER = 'v2';
+  const IMGVER = 'v3';
 
   /* ---------- state ---------- */
   let cart = {};

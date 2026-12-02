@@ -188,8 +188,8 @@
   </div>
 </div>
 
-<script src="data.js?v=9"></script>
-<script src="details.js?v=10"></script>
+<script src="data.js?v=10"></script>
+<script src="details.js?v=11"></script>
 <script src="config.js?v=2"></script>
 <script src="api.js?v=4"></script>
 <script>
@@ -201,7 +201,7 @@
     s.onerror = function () { document.body.setAttribute('data-script-error', src); };
     document.body.appendChild(s);
   }
-  function boot() { load('app.js?v=12', function () { load('orders.js?v=3'); }); }
+  function boot() { load('app.js?v=13', function () { load('orders.js?v=3'); }); }
   try {
     if (window.SehwaAPI && SehwaAPI.hasRemote()) {
       var done = false;
