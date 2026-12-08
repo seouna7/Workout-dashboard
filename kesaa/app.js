@@ -22,7 +22,7 @@
     return `<div class="ph">${PH_ICON}<span class="ph-no">No.${it.no}</span><span>사진 준비 중</span></div>`;
   }
   const thumbHTML = it => it.img
-    ? `<img src="${it.img}?v=1" alt="${esc(it.name)}" loading="lazy" decoding="async" width="360" height="360">`
+    ? `<img src="${it.img}?v=3" alt="${esc(it.name)}" loading="lazy" decoding="async" width="360" height="360">`
     : phHTML(it);
 
   /* ---------- chips ---------- */
@@ -217,7 +217,7 @@
         row.className = 'citem';
         row.innerHTML = `
           ${it.img
-            ? `<div class="cimg"><img src="${it.img}?v=1" alt="" loading="lazy" width="56" height="56"></div>`
+            ? `<div class="cimg"><img src="${it.img}?v=3" alt="" loading="lazy" width="56" height="56"></div>`
             : `<div class="cimg ph-mini">${it.no}</div>`}
           <div class="ci-main">
             <p class="ci-nm">${esc(it.name)}</p>
@@ -262,7 +262,7 @@
     modalNo = String(no);
     const box = el('mImgBox');
     if (it.img) {
-      box.innerHTML = `<img id="mImg" alt="${esc(it.name)}" width="420" height="420" src="${it.img}?v=1">`;
+      box.innerHTML = `<img id="mImg" alt="${esc(it.name)}" width="420" height="420" src="${it.img}?v=3">`;
     } else {
       box.innerHTML = `<div class="ph">${PH_ICON}<span class="ph-no">No.${it.no}</span><span>사진 준비 중</span><span style="font-weight:500">매장 재고 리스트에 사진이 없습니다</span></div>`;
     }
