@@ -16,6 +16,7 @@
   let onlyCart = false;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} };
 
+  const BADGE = {'장류·소스·오일':'장류','면·라면':'면','김치·반찬':'김치','냉동·간편식':'냉동','김·건어물·곡물':'건어물','간식·음료·기타':'간식'};
   const PH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 4.5-4.5a2 2 0 0 1 2.8 0L20 20"/></svg>';
   function phHTML(it) {
     return `<div class="ph">${PH_ICON}<span class="ph-no">No.${it.no}</span><span>사진 준비 중</span></div>`;
@@ -54,7 +55,7 @@
     card.innerHTML = `
       <div class="thumb">
         ${thumbHTML(it)}
-        <span class="badge">${esc(it.cat.split('·')[0])}</span>
+        <span class="badge">${esc(BADGE[it.cat] || it.cat)}</span>
         <span class="no-tag">${it.no}</span>
       </div>
       <div class="body">
