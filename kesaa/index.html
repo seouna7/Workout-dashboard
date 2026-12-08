@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#2d5a4e">
 <title>Kesaa Al Khair 한국식품 · 소매 재고 카탈로그 | 라스타누라</title>
 <meta name="description" content="Kesaa Al Khair Trading Est. 수입 한국식품 소매 재고 카탈로그 249품목. 원하는 상품을 담으면 수량·단가·총액이 바로 계산됩니다.">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 
@@ -36,18 +36,21 @@
 
 <main>
   <div class="lead">
-    <p class="lead-t">소매 재고 카탈로그 <b>249품목</b></p>
-    <p class="lead-s">2026-12-05 재고 리스트 기준 · 가격 단위 SAR · 상품을 누르면 상세 정보가 열립니다</p>
+    <p class="lead-t">소매 재고 카탈로그 <b>249품목</b> <span class="lead-out">· 품절 48</span></p>
+    <p class="lead-s">2026-12-05 재고 리스트 기준 · 주문 가능 201품목 · 품절 48품목 · 가격 단위 SAR · 상품을 누르면 상세 정보가 열립니다</p>
   </div>
 
   <div class="meta-row">
-    <p id="resultMeta">전체 249개 품목</p>
-    <button class="toggle" id="onlyCart" type="button" aria-pressed="false"><i aria-hidden="true"></i>담은 것만 보기</button>
+    <p id="resultMeta">전체 249개 품목 · 주문 가능 201개 · 품절 48개</p>
+    <div class="toggles">
+      <button class="toggle" id="onlyOk" type="button" aria-pressed="false"><i aria-hidden="true"></i>품절 제외</button>
+      <button class="toggle" id="onlyCart" type="button" aria-pressed="false"><i aria-hidden="true"></i>담은 것만 보기</button>
+    </div>
   </div>
   <div class="grid" id="grid"></div>
   <p class="empty" id="empty" hidden>조건에 맞는 상품이 없습니다.<br><span>다른 검색어나 카테고리를 선택해 보세요.</span></p>
   <footer class="foot">
-    <p>Kesaa Al Khair Trading Est. Import Korean Food · 본 가격표는 2026-12-05 소매 재고 리스트 기준이며 실제 매장 가격·재고와 다를 수 있습니다 · 모든 가격 단위 SAR</p>
+    <p>Kesaa Al Khair Trading Est. Import Korean Food · 본 가격표는 2026-12-05 소매 재고 리스트 기준이며 실제 매장 가격·재고와 다를 수 있습니다 · 매장 사진이 없는 품목은 품절로 표시되어 주문할 수 없습니다 · 모든 가격 단위 SAR</p>
   </footer>
 </main>
 
@@ -121,8 +124,8 @@
   </div>
 </div>
 
-<script src="data.js?v=3"></script>
+<script src="data.js?v=4"></script>
 <script src="details.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

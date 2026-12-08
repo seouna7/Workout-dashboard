@@ -9,16 +9,22 @@
   let cart = {};
   try { cart = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { cart = {}; }
   const byNo = new Map(KESAA_ITEMS.map(it => [String(it.no), it]));
-  for (const k of Object.keys(cart)) if (!byNo.has(k)) delete cart[k];
+  for (const k of Object.keys(cart)) if (!byNo.has(k) || byNo.get(k).soldOut) delete cart[k];
+  const isOut = no => !!(byNo.get(String(no)) || {}).soldOut;
+  const OUT_COUNT = KESAA_ITEMS.filter(it => it.soldOut).length;
+  const ON_COUNT = KESAA_ITEMS.length - OUT_COUNT;
 
   let activeCat = '전체';
   let query = '';
   let onlyCart = false;
+  let onlyOk = false;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} };
 
   const BADGE = {'장류·소스·오일':'장류','면·라면':'면','김치·반찬':'김치','냉동·간편식':'냉동','김·건어물·곡물':'건어물','간식·음료·기타':'간식'};
   const PH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 4.5-4.5a2 2 0 0 1 2.8 0L20 20"/></svg>';
   function phHTML(it) {
+    /* 사진이 없는 품목 = 매장 품절 → '사진 준비 중' 대신 품절 표시 */
+    if (it.soldOut) return `<div class="ph ph-out">${PH_ICON}<span class="ph-no">No.${it.no}</span><span class="ph-out-t">품절</span></div>`;
     return `<div class="ph">${PH_ICON}<span class="ph-no">No.${it.no}</span><span>사진 준비 중</span></div>`;
   }
   const thumbHTML = it => it.img
@@ -48,7 +54,7 @@
   const frag = document.createDocumentFragment();
   KESAA_ITEMS.forEach(it => {
     const card = document.createElement('article');
-    card.className = 'card';
+    card.className = 'card' + (it.soldOut ? ' off' : '');
     card.dataset.no = String(it.no);
     card.dataset.cat = it.cat;
     card.dataset.hay = norm([it.name, it.en, it.no, it.spec].join(' '));
@@ -57,11 +63,12 @@
         ${thumbHTML(it)}
         <span class="badge">${esc(BADGE[it.cat] || it.cat)}</span>
         <span class="no-tag">${it.no}</span>
+        ${it.soldOut ? '<span class="off-tag">품절</span>' : ''}
       </div>
       <div class="body">
         <h3 class="nm">${esc(it.name)}</h3>
         <p class="en">${esc(it.en || '')}</p>
-        <p class="spec">${esc(it.spec || '규격 미표기')}</p>
+        <p class="spec">${esc(it.spec || '규격 미표기')}${it.soldOut ? ' · <b class="off-note">품절</b>' : ''}</p>
         <div class="bottom">
           <p class="pr">${fmt(it.price)}<small>SAR</small></p>
           <span class="ctl">${ctlHTML(String(it.no))}</span>
@@ -77,12 +84,14 @@
     if (!card) return;
     const no = card.dataset.no;
     if (!btn) { openDetail(no); return; }
+    if (isOut(no)) return;
     if (btn.dataset.act === 'add') setQty(no, 1);
     else if (btn.dataset.act === 'inc') setQty(no, (cart[no] || 0) + 1);
     else if (btn.dataset.act === 'dec') setQty(no, (cart[no] || 0) - 1);
   });
 
   function setQty(no, q) {
+    if (isOut(no)) return;
     if (q <= 0) delete cart[no]; else cart[no] = Math.min(q, 999);
     save();
     paintCard(no);
@@ -92,6 +101,7 @@
   }
 
   function ctlHTML(no) {
+    if (isOut(no)) return `<button class="add off" disabled aria-disabled="true" title="품절 상품입니다">품절</button>`;
     const q = cart[no] || 0;
     if (!q) return `<button class="add" data-act="add">담기</button>`;
     return `<span class="step">
@@ -103,7 +113,7 @@
 
   function paintCard(no) {
     const card = grid.querySelector(`.card[data-no="${no}"]`);
-    if (!card) return;
+    if (!card || isOut(no)) return;
     card.querySelector('.ctl').outerHTML = `<span class="ctl">${ctlHTML(no)}</span>`;
     card.classList.toggle('in', !!cart[no]);
   }
@@ -113,22 +123,28 @@
   const empty = el('empty');
 
   function render() {
-    let n = 0;
+    let n = 0, outShown = 0;
     for (const card of grid.children) {
+      const out = card.classList.contains('off');
       const okCat = activeCat === '전체' || card.dataset.cat === activeCat;
       const okQ = !query || card.dataset.hay.includes(query);
       const okC = !onlyCart || !!cart[card.dataset.no];
-      const ok = okCat && okQ && okC;
+      const okO = !onlyOk || !out;
+      const ok = okCat && okQ && okC && okO;
       card.style.display = ok ? '' : 'none';
-      if (ok) n++;
+      if (ok) { n++; if (out) outShown++; }
     }
-    meta.textContent = (query || activeCat !== '전체' || onlyCart)
-      ? `${onlyCart ? '담은 ' : ''}${activeCat === '전체' ? '전체' : activeCat} · ${n}개 품목`
-      : `전체 ${KESAA_ITEMS.length}개 품목`;
+    const filtered = query || activeCat !== '전체' || onlyCart || onlyOk;
+    meta.textContent = filtered
+      ? `${onlyCart ? '담은 ' : ''}${onlyOk ? '주문 가능 ' : ''}${activeCat === '전체' ? '전체' : activeCat} · ${n}개 품목`
+        + (!onlyOk && outShown ? ` · 품절 ${outShown}개` : '')
+      : `전체 ${KESAA_ITEMS.length}개 품목 · 주문 가능 ${ON_COUNT}개 · 품절 ${OUT_COUNT}개`;
     empty.hidden = n !== 0;
     empty.innerHTML = onlyCart && !Object.keys(cart).length
       ? '아직 담은 상품이 없습니다.<br><span>상품 카드의 <b>담기</b>를 눌러 주문서를 만들어 보세요.</span>'
-      : '조건에 맞는 상품이 없습니다.<br><span>다른 검색어나 카테고리를 선택해 보세요.</span>';
+      : query && onlyOk
+        ? '조건에 맞는 주문 가능 상품이 없습니다.<br><span>검색어를 바꾸거나 ‘품절 제외’를 해제해 보세요.</span>'
+        : '조건에 맞는 상품이 없습니다.<br><span>다른 검색어나 카테고리를 선택해 보세요.</span>';
   }
 
   const search = el('search');
@@ -146,6 +162,13 @@
   onlyCartBtn.addEventListener('click', () => {
     onlyCart = !onlyCart;
     onlyCartBtn.setAttribute('aria-pressed', onlyCart ? 'true' : 'false');
+    render();
+  });
+
+  const onlyOkBtn = el('onlyOk');
+  onlyOkBtn.addEventListener('click', () => {
+    onlyOk = !onlyOk;
+    onlyOkBtn.setAttribute('aria-pressed', onlyOk ? 'true' : 'false');
     render();
   });
 
@@ -262,14 +285,17 @@
     modalNo = String(no);
     const box = el('mImgBox');
     if (it.img) {
-      box.innerHTML = `<img id="mImg" alt="${esc(it.name)}" width="420" height="420" src="${it.img}?v=3">`;
+      box.innerHTML = `<img id="mImg" alt="${esc(it.name)}" width="420" height="420" src="${it.img}?v=3">`
+        + (it.soldOut ? '<span class="m-off">품절</span>' : '');
     } else {
-      box.innerHTML = `<div class="ph">${PH_ICON}<span class="ph-no">No.${it.no}</span><span>사진 준비 중</span><span style="font-weight:500">매장 재고 리스트에 사진이 없습니다</span></div>`;
+      box.innerHTML = `<div class="ph ph-out">${PH_ICON}<span class="ph-no">No.${it.no}</span><span class="ph-out-t">품절</span><span style="font-weight:500">매장 재고 리스트에 사진이 없습니다</span></div>`
+        + (it.soldOut ? '<span class="m-off">품절</span>' : '');
     }
     el('mMeta').textContent = `${it.cat} · No.${it.no}`;
     el('mName').textContent = it.name;
     el('mEn').textContent = it.en || '';
-    el('mSpec').textContent = it.spec ? `규격 ${it.spec}` : '규격 미표기';
+    el('mSpec').innerHTML = (it.spec ? `규격 ${esc(it.spec)}` : '규격 미표기')
+      + (it.soldOut ? ' · <b class="off-note">품절·주문 불가</b>' : '');
     el('mPrice').innerHTML = `${fmt(it.price)}<small>SAR</small>`;
     el('mDesc').textContent = d.d || '상품 정보를 준비 중입니다.';
     el('mUse').textContent = d.u || '';
@@ -290,6 +316,8 @@
     el('mCtl').innerHTML = ctlHTML(modalNo);
   }
 
+  window.__kesaa = { totalCount: KESAA_ITEMS.length, onCount: ON_COUNT, outCount: OUT_COUNT, isOut };  /* 화면 검수용 훅 */
+
   window.__openDetail = openDetail;  /* 화면 검수용 훅 */
 
   function closeDetail() {
@@ -303,6 +331,7 @@
   el('mCtl').addEventListener('click', e => {
     const btn = e.target.closest('button');
     if (!btn || !modalNo) return;
+    if (isOut(modalNo)) return;
     if (btn.dataset.act === 'add') setQty(modalNo, 1);
     else if (btn.dataset.act === 'inc') setQty(modalNo, (cart[modalNo] || 0) + 1);
     else if (btn.dataset.act === 'dec') setQty(modalNo, (cart[modalNo] || 0) - 1);
