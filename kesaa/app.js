@@ -268,6 +268,8 @@
     el('bbQty').textContent = `${sumQty}개 담음`;
     el('bbPrice').textContent = `${fmt(sumPrice)} SAR`;
     el('bottombar').classList.toggle('show', sumQty > 0 && window.innerWidth < 1080);
+    el('excelBtn').disabled = !nos.length;
+    el('excelBtn').style.opacity = nos.length ? 1 : .5;
     el('copyBtn').disabled = !nos.length;
     el('copyBtn').style.opacity = nos.length ? 1 : .5;
     el('shareBtn').disabled = !nos.length;
@@ -339,20 +341,43 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeDetail(); });
 
   /* ---------- 주문서 텍스트 / 복사 / 공유 ---------- */
+  /* 셀 안의 탭·줄바꿈은 공백으로 (엑셀/시트에서 열이 밀리지 않게) */
+  const cell = s => String(s == null ? '' : s).replace(/[\t\r\n]+/g, ' ').trim();
+
+  /* 엑셀·구글 시트 붙여넣기용 TSV (탭 구분) — 숫자 셀에 '개'/'SAR' 없이 */
+  function orderTSV() {
+    const nos = Object.keys(cart);
+    if (!nos.length) return '';
+    const rows = [['품번', '제품명', '규격', '수량', '단가(SAR)', '총액(SAR)'].join('\t')];
+    let totalQty = 0, totalPrice = 0;
+    nos.forEach(no => {
+      const it = byNo.get(no), q = cart[no];
+      const sub = it.price * q;
+      totalQty += q; totalPrice += sub;
+      rows.push([it.no, cell(it.name), cell(it.spec), q, it.price.toFixed(2), sub.toFixed(2)].join('\t'));
+    });
+    rows.push(['합계', '', '', totalQty, '', totalPrice.toFixed(2)].join('\t'));
+    return rows.join('\n');
+  }
+
+  /* 카톡·문자용 주문서 (슬래시 구분) */
   function orderText() {
     const nos = Object.keys(cart);
     if (!nos.length) return '';
-    const lines = ['[Kesaa Al Khair 한국식품 주문서]'];
-    let sumQty = 0, sumPrice = 0, i = 0;
-    nos.forEach(no => {
-      const it = byNo.get(no), q = cart[no], n = ++i;
+    let sumQty = 0, sumPrice = 0;
+    const body = nos.map(no => {
+      const it = byNo.get(no), q = cart[no];
       const sub = it.price * q;
       sumQty += q; sumPrice += sub;
-      lines.push(`${n}. No.${it.no} ${it.name}${it.spec ? ' ' + it.spec : ''} × ${q} = ${fmt(sub)} SAR`);
+      const nm = cell(it.name) + (it.spec ? ' ' + cell(it.spec) : '');
+      return `${it.no} / ${nm} / ${q}개 / ${it.price.toFixed(2)} / ${sub.toFixed(2)} SAR`;
     });
-    lines.push('');
-    lines.push(`총 ${nos.length}종 ${sumQty}개 / 총액 ${fmt(sumPrice)} SAR`);
-    return lines.join('\n');
+    return [
+      '[Kesaa Al Khair 한국식품 주문서]',
+      '품번 / 제품명 / 수량 / 단가 / 합계',
+      ...body,
+      `총 ${nos.length}종 ${sumQty}개 · 총액 ${sumPrice.toFixed(2)} SAR`
+    ].join('\n');
   }
 
   async function copyText(text) {
@@ -370,11 +395,18 @@
     }
   }
 
+  el('excelBtn').addEventListener('click', async () => {
+    const text = orderTSV();
+    if (!text) return;
+    const ok = await copyText(text);
+    toast(ok ? '엑셀용 주문서를 복사했습니다 · 시트에 붙여넣기 하세요' : '복사에 실패했습니다. 다시 시도해 주세요');
+  });
+
   el('copyBtn').addEventListener('click', async () => {
     const text = orderText();
     if (!text) return;
     const ok = await copyText(text);
-    toast(ok ? '주문서를 복사했습니다 · 카톡에 붙여넣기 하세요' : '복사에 실패했습니다. 다시 시도해 주세요');
+    toast(ok ? '카톡용 주문서를 복사했습니다 · 카톡에 붙여넣기 하세요' : '복사에 실패했습니다. 다시 시도해 주세요');
   });
 
   el('shareBtn').addEventListener('click', async () => {
